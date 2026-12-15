@@ -51,13 +51,26 @@ export const StudentsPage: React.FC = () => {
   }, []);
 
   const openRegCam = async () => {
-    const s = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } });
-    streamRef.current = s;
-    if (videoRef.current) {
-      videoRef.current.srcObject = s;
-      await videoRef.current.play();
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setStatusMsg('Browser camera API unavailable. Open FaceTrack via http://localhost:8000.');
+      return;
     }
-    setCamOpen(true);
+    try {
+      let s: MediaStream;
+      try {
+        s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' } });
+      } catch {
+        s = await navigator.mediaDevices.getUserMedia({ video: true });
+      }
+      streamRef.current = s;
+      if (videoRef.current) {
+        videoRef.current.srcObject = s;
+        await videoRef.current.play();
+      }
+      setCamOpen(true);
+    } catch (err: any) {
+      setStatusMsg(`Laptop camera error: ${err.message || 'Check browser camera permission'}`);
+    }
   };
 
   const closeRegCam = () => {
@@ -187,7 +200,7 @@ export const StudentsPage: React.FC = () => {
               <div className="flex gap-2">
                 {!camOpen ? (
                   <button type="button" onClick={openRegCam} className="btn-outline py-1 px-2.5 text-xs">
-                    <Camera className="w-3.5 h-3.5" /> Webcam
+                    <Camera className="w-3.5 h-3.5" /> Laptop Camera
                   </button>
                 ) : (
                   <>

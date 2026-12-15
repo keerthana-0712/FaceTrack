@@ -105,14 +105,14 @@ export const TimetableCamerasPage: React.FC = () => {
 
         {/* IP / RTSP Cameras */}
         <div className="card-glass p-5 space-y-4">
-          <h2 className="font-semibold text-sm text-white">Multi-Camera Classroom Sources (RTSP / IP / Webcam)</h2>
+          <h2 className="font-semibold text-sm text-white">Multi-Camera Sources (Laptop Cam / RTSP / IP)</h2>
           <form onSubmit={addCamera} className="grid grid-cols-2 gap-2.5">
             <input required placeholder="Camera Name *" value={camForm.name} onChange={(e) => setCamForm({ ...camForm, name: e.target.value })} className="input-dark" />
             <input placeholder="Location (e.g. Block A)" value={camForm.location} onChange={(e) => setCamForm({ ...camForm, location: e.target.value })} className="input-dark" />
             <select value={camForm.source_type} onChange={(e) => setCamForm({ ...camForm, source_type: e.target.value as any })} className="input-dark">
               <option value="rtsp">RTSP IP Camera</option>
               <option value="http">HTTP / MJPEG Camera</option>
-              <option value="webcam">Local Webcam</option>
+              <option value="webcam">Built-in Laptop Camera</option>
             </select>
             <select value={camForm.cls} onChange={(e) => setCamForm({ ...camForm, cls: e.target.value })} className="input-dark">
               {classes.map((c) => <option key={c} value={c}>{c}</option>)}

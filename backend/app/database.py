@@ -204,7 +204,7 @@ async def init_db() -> None:
         cam_exists = (await db.execute(select(CameraSource).limit(1))).first()
         if not cam_exists:
             db.add(CameraSource(
-                name="Primary Classroom Webcam",
+                name="Built-in Laptop Camera",
                 location="ACE Main Block",
                 cls="CS301",
                 source_type="webcam",

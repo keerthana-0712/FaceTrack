@@ -20,6 +20,7 @@ export const LiveDetectPage: React.FC = () => {
   const [classes, setClasses] = useState<string[]>([]);
   const [slots, setSlots] = useState<TimetableSlot[]>([]);
   const [cameras, setCameras] = useState<CameraSource[]>([]);
+  const [localDevices, setLocalDevices] = useState<MediaDeviceInfo[]>([]);
 
   const [selectedCameraId, setSelectedCameraId] = useState<string>('webcam');
   const [selectedCls, setSelectedCls] = useState<string>('');
@@ -43,6 +44,7 @@ export const LiveDetectPage: React.FC = () => {
 
   useEffect(() => {
     loadFaceModels().then(setModelsReady);
+    refreshLocalCameras();
     Promise.all([
       api.listStudents(),
       api.listClasses(),
@@ -63,6 +65,14 @@ export const LiveDetectPage: React.FC = () => {
     return () => stopCamera();
   }, []);
 
+  const refreshLocalCameras = async () => {
+    try {
+      if (!navigator.mediaDevices?.enumerateDevices) return;
+      const all = await navigator.mediaDevices.enumerateDevices();
+      setLocalDevices(all.filter((d) => d.kind === 'videoinput'));
+    } catch {}
+  };
+
   const activeCamera = cameras.find((c) => String(c.id) === selectedCameraId);
   const isIpStream = Boolean(activeCamera && activeCamera.source_type !== 'webcam');
 
@@ -74,17 +84,35 @@ export const LiveDetectPage: React.FC = () => {
       setNotice(`Connected to classroom IP/RTSP camera: ${activeCamera.name}`);
       return;
     }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setNotice('Browser camera API unavailable. Open FaceTrack on http://localhost:8000 in Chrome or Edge.');
+      return;
+    }
+    const chosenDeviceId = selectedCameraId.startsWith('device:') ? selectedCameraId.slice(7) : undefined;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' } });
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: chosenDeviceId
+            ? { deviceId: { exact: chosenDeviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+            : { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: chosenDeviceId ? { deviceId: { exact: chosenDeviceId } } : true,
+        });
+      }
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
       }
+      await refreshLocalCameras();
+      const trackLabel = stream.getVideoTracks()[0]?.label || 'Built-in Laptop Camera';
       setCamActive(true);
-      setNotice('Camera ready — detects up to 10 students simultaneously in one frame.');
+      setNotice(`Laptop camera active (${trackLabel}) — detects up to 10 students simultaneously in one frame.`);
     } catch (err: any) {
-      setNotice(`Camera error: ${err.message}`);
+      setNotice(`Laptop camera error: ${err.message || 'Check browser camera permissions'}`);
     }
   };
 
@@ -335,9 +363,26 @@ export const LiveDetectPage: React.FC = () => {
           {/* Selectors */}
           <div className="card-glass p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-mono text-slate-400 mb-1">Camera Source (Webcam / RTSP)</label>
-              <select value={selectedCameraId} onChange={(e) => setSelectedCameraId(e.target.value)} className="input-dark">
-                <option value="webcam">Local Browser Webcam</option>
+              <label className="block text-[11px] font-mono text-slate-400 mb-1">Camera Source (Laptop Cam / IP)</label>
+              <select
+                value={selectedCameraId}
+                onChange={(e) => {
+                  if (camActive) stopCamera();
+                  setSelectedCameraId(e.target.value);
+                }}
+                className="input-dark"
+              >
+                <option value="webcam">
+                  {localDevices.length === 1 && localDevices[0].label
+                    ? `Built-in Laptop Camera (${localDevices[0].label})`
+                    : 'Built-in Laptop Camera'}
+                </option>
+                {localDevices.length > 1 &&
+                  localDevices.map((d, i) => (
+                    <option key={d.deviceId || i} value={`device:${d.deviceId}`}>
+                      {d.label || `Laptop Camera ${i + 1}`}
+                    </option>
+                  ))}
                 {cameras.filter((c) => c.source_type !== 'webcam').map((c) => (
                   <option key={c.id} value={String(c.id)}>
                     {c.name} ({c.source_type.toUpperCase()})
@@ -381,7 +426,7 @@ export const LiveDetectPage: React.FC = () => {
               {!camActive && (
                 <div className="text-center text-slate-500 text-xs flex flex-col items-center gap-2">
                   <Camera className="w-10 h-10 opacity-40" />
-                  Click Start Camera to begin multi-face recognition
+                  Click Start Laptop Camera to begin multi-face recognition
                 </div>
               )}
             </div>
@@ -389,7 +434,7 @@ export const LiveDetectPage: React.FC = () => {
             <div className="flex flex-wrap gap-2">
               {!camActive ? (
                 <button onClick={startCamera} className="btn-primary text-xs">
-                  Start Camera
+                  Start Laptop Camera
                 </button>
               ) : (
                 <>
