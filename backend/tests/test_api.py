@@ -10,6 +10,7 @@ os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{_tmp_db.name}"
 os.environ["COLLEGE_NAME"] = "ACE Engineering College"
 os.environ["AUTO_NOTIFY_ENABLED"] = "false"
 os.environ["AUTO_BACKUP_ENABLED"] = "false"
+os.environ["WA_BRIDGE_URL"] = "http://127.0.0.1:19999"
 
 from backend.app.main import app  # noqa: E402
 
@@ -124,3 +125,27 @@ def test_heatmap_exports_and_audit_logs(client: TestClient):
     r_audit = client.get("/api/audit-logs", headers=admin_hdr)
     assert r_audit.status_code == 200
     assert len(r_audit.json()) > 0
+
+
+def test_whatsapp_only_notifications(client: TestClient):
+    teacher_hdr = _auth_header(client, "teacher", "teacher123")
+
+    r_status = client.get("/api/notify/status", headers=teacher_hdr)
+    assert r_status.status_code == 200
+    st = r_status.json()
+    assert st["channel"] == "whatsapp"
+    assert "twilioConfigured" not in st
+    assert "emailConfigured" not in st
+    assert "priorityOrder" not in st
+
+    # Manual notification without phone is rejected; no email fallback
+    r_bad = client.post("/api/notify/send", json={"studentName": "NoPhone"}, headers=teacher_hdr)
+    assert r_bad.status_code == 400
+
+    # With bridge offline in test env, manual wa.me fallback works strictly over WhatsApp
+    r_send = client.post("/api/notify/send", json={"studentId": "STU001"}, headers=teacher_hdr)
+    assert r_send.status_code == 200
+    body = r_send.json()
+    assert body["ok"] is True
+    assert body["channel"] == "whatsapp-web"
+    assert body["waUrl"].startswith("https://wa.me/")

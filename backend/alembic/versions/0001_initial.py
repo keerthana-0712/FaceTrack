@@ -38,7 +38,6 @@ def upgrade() -> None:
         sa.Column("phone", sa.String(40), default=""),
         sa.Column("parentPhone", sa.String(40), default=""),
         sa.Column("parentName", sa.String(160), default=""),
-        sa.Column("parentEmail", sa.String(160), default=""),
         sa.Column("face", sa.Text(), nullable=True),
         sa.Column("enrolled", sa.String(40)),
     )

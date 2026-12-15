@@ -30,23 +30,9 @@ class Settings(BaseSettings):
     DEFAULT_LATE_CUTOFF_TIME: str = "09:15"
     DEFAULT_ATTENDANCE_THRESHOLD: int = 75
 
-    # Priority 1: Self-Hosted WhatsApp Bridge
+    # Automated Notifications: Self-Hosted WhatsApp Bridge
     WA_BRIDGE_URL: str = "http://127.0.0.1:3001"
     WA_BRIDGE_SECRET: str = ""
-
-    # Priority 2: SMS Fallback (Twilio)
-    TWILIO_ACCOUNT_SID: str = ""
-    TWILIO_AUTH_TOKEN: str = ""
-    TWILIO_SMS_FROM: str = ""
-    TWILIO_WHATSAPP_FROM: str = "whatsapp:+14155238886"
-
-    # Priority 3: Email Fallback (SMTP / SendGrid)
-    SMTP_HOST: str = "smtp.gmail.com"
-    SMTP_PORT: int = 587
-    SMTP_USER: str = ""
-    SMTP_PASSWORD: str = ""
-    SMTP_FROM_EMAIL: str = ""
-    SENDGRID_API_KEY: str = ""
 
     # APScheduler jobs
     AUTO_NOTIFY_ENABLED: bool = True

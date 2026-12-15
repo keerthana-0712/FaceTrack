@@ -97,9 +97,6 @@ async def _migrate_legacy_sqlite(conn) -> None:
             ("phone", "TEXT DEFAULT ''"),
             ("created_at", "TEXT DEFAULT ''"),
         ],
-        "students": [
-            ("parentEmail", "TEXT DEFAULT ''"),
-        ],
         "verification_queue": [
             ("subject", "TEXT DEFAULT ''"),
             ("timetable_slot_id", "INTEGER"),
@@ -220,8 +217,8 @@ async def init_db() -> None:
         if not stu_exists:
             now_iso = datetime.datetime.utcnow().isoformat()
             db.add_all([
-                Student(id="STU001", name="Arjun Sharma", cls="CS301", section="A", roll="01", branch="Computer Science Engineering", year="3rd Year", email="arjun@aceec.ac.in", phone="+919876543210", parentPhone="+919876543210", parentName="Mr. Raj Sharma", parentEmail="raj.sharma@example.com", enrolled=now_iso),
-                Student(id="STU002", name="Priya Patel", cls="CS301", section="A", roll="02", branch="Computer Science Engineering", year="3rd Year", email="priya@aceec.ac.in", phone="+919876543211", parentPhone="+919876543211", parentName="Mrs. Sunita Patel", parentEmail="sunita.patel@example.com", enrolled=now_iso),
+                Student(id="STU001", name="Arjun Sharma", cls="CS301", section="A", roll="01", branch="Computer Science Engineering", year="3rd Year", email="arjun@aceec.ac.in", phone="+919876543210", parentPhone="+919876543210", parentName="Mr. Raj Sharma", enrolled=now_iso),
+                Student(id="STU002", name="Priya Patel", cls="CS301", section="A", roll="02", branch="Computer Science Engineering", year="3rd Year", email="priya@aceec.ac.in", phone="+919876543211", parentPhone="+919876543211", parentName="Mrs. Sunita Patel", enrolled=now_iso),
             ])
 
         await db.commit()

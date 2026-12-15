@@ -27,7 +27,6 @@ export interface Student {
   phone: string;
   parentPhone: string;
   parentName: string;
-  parentEmail: string;
   face?: FaceData | null;
   enrolled?: string;
 }

@@ -15,9 +15,9 @@ from ..services.notifications import (
     bridge_request,
     build_absence_message,
     build_wa_url,
-    dispatch_with_fallback,
     get_auto_notify_config,
     run_auto_absence_notifications,
+    send_whatsapp_via_bridge,
 )
 
 router = APIRouter(prefix="/api", tags=["Notifications & Bridge"])
@@ -28,7 +28,6 @@ class NotifyPayload(BaseModel):
     studentId: Optional[str] = None
     message: Optional[str] = None
     phone: Optional[str] = None
-    email: Optional[str] = None
     studentName: Optional[str] = None
 
 
@@ -98,12 +97,11 @@ async def notify_send(
     current_user: dict = Depends(require_role(["admin", "teacher"])),
     db: AsyncSession = Depends(get_db),
 ):
-    """Priority order: WhatsApp Bridge -> SMS (Twilio) -> Email (SMTP/SendGrid) -> wa.me fallback."""
+    """Send WhatsApp alert via Self-Hosted Bridge (with wa.me link fallback if bridge is offline)."""
     today = datetime.date.today().strftime("%Y-%m-%d")
     student = await db.get(Student, payload.studentId) if payload.studentId else None
 
     phone = ((student.parentPhone or student.phone) if student else None) or payload.phone or ""
-    email = ((student.parentEmail or student.email) if student else None) or payload.email or ""
     name = (student.name if student else None) or payload.studentName or "Student"
     cfg = await get_auto_notify_config(db)
     message = payload.message or (
@@ -112,17 +110,16 @@ async def notify_send(
         else f"[{cfg['collegeName']}] Dear Parent, your ward {name} was absent today ({today})."
     )
 
-    if not phone and not email:
-        raise HTTPException(status_code=400, detail=f"No parent phone or email found for {name}")
+    if not phone:
+        raise HTTPException(status_code=400, detail=f"No parent phone number found for {name}")
 
-    subject = f"[{cfg['collegeName']}] Attendance Alert — {name} ({today})"
-    res = await dispatch_with_fallback(phone, email, subject, message)
+    res = await send_whatsapp_via_bridge(phone, message)
 
     if res.get("ok"):
         db.add(WhatsAppLog(
             student_id=payload.studentId,
             student_name=name,
-            phone=res.get("recipient") or phone or email,
+            phone=res.get("recipient") or phone,
             message=message,
             status="sent",
             sid=res.get("sid"),
@@ -130,28 +127,26 @@ async def notify_send(
             sent_date=today,
             mode=res.get("mode"),
         ))
-        await log_audit(db, current_user, "SEND_NOTIFICATION", "notification", payload.studentId or name, f"Sent via {res.get('channel')} ({res.get('mode')})")
+        await log_audit(db, current_user, "SEND_NOTIFICATION", "notification", payload.studentId or name, f"Sent via WhatsApp ({res.get('mode')})")
         await db.commit()
-        return {"ok": True, "channel": res.get("channel"), "mode": res.get("mode"), "id": res.get("sid"), "name": name}
+        return {"ok": True, "channel": "whatsapp", "mode": res.get("mode"), "id": res.get("sid"), "name": name}
 
-    # Manual wa.me fallback when automated providers are offline/unconfigured
-    wa_url = build_wa_url(phone, message) if phone else None
+    # Manual wa.me fallback when WhatsApp Bridge is offline/unlinked
+    wa_url = build_wa_url(phone, message)
     db.add(WhatsAppLog(
         student_id=payload.studentId,
         student_name=name,
-        phone=phone or email,
+        phone=phone,
         message=message,
-        status="manual" if wa_url else "failed",
+        status="manual",
         sid=None,
         sent_at=datetime.datetime.utcnow().isoformat(),
         sent_date=today,
-        mode="manual" if wa_url else "failed",
-        error=None if wa_url else res.get("error"),
+        mode="manual",
+        error=res.get("error"),
     ))
     await db.commit()
-    if wa_url:
-        return {"ok": True, "mode": "manual", "channel": "whatsapp-web", "waUrl": wa_url, "name": name, "fallbackReason": res.get("error")}
-    raise HTTPException(status_code=502, detail=res.get("error") or "All notification channels failed")
+    return {"ok": True, "mode": "manual", "channel": "whatsapp-web", "waUrl": wa_url, "name": name, "fallbackReason": res.get("error")}
 
 
 @router.post("/notify/send-all")
@@ -178,29 +173,27 @@ async def notify_send_all(
     sent_count = 0
     for s in absent:
         phone = (s.parentPhone or s.phone or "").strip()
-        email = (s.parentEmail or s.email or "").strip()
-        if not phone and not email:
+        if not phone:
             continue
         message = await build_absence_message(db, s, today, cfg["collegeName"])
-        subject = f"[{cfg['collegeName']}] Absence Alert — {s.name} ({today})"
-        res = await dispatch_with_fallback(phone, email, subject, message)
+        res = await send_whatsapp_via_bridge(phone, message)
         if res.get("ok"):
             sent_count += 1
             db.add(WhatsAppLog(
-                student_id=s.id, student_name=s.name, phone=res.get("recipient") or phone or email,
+                student_id=s.id, student_name=s.name, phone=res.get("recipient") or phone,
                 message=message, status="sent", sid=res.get("sid"),
                 sent_at=datetime.datetime.utcnow().isoformat(), sent_date=today, mode=res.get("mode"),
             ))
-            results.append({"studentId": s.id, "name": s.name, "ok": True, "channel": res.get("channel"), "mode": res.get("mode")})
+            results.append({"studentId": s.id, "name": s.name, "ok": True, "channel": "whatsapp", "mode": res.get("mode")})
         else:
-            wa_url = build_wa_url(phone, message) if phone else None
+            wa_url = build_wa_url(phone, message)
             db.add(WhatsAppLog(
-                student_id=s.id, student_name=s.name, phone=phone or email,
-                message=message, status="manual" if wa_url else "failed", sid=None,
+                student_id=s.id, student_name=s.name, phone=phone,
+                message=message, status="manual", sid=None,
                 sent_at=datetime.datetime.utcnow().isoformat(), sent_date=today,
-                mode="manual" if wa_url else "failed", error=res.get("error"),
+                mode="manual", error=res.get("error"),
             ))
-            results.append({"studentId": s.id, "name": s.name, "ok": bool(wa_url), "waUrl": wa_url, "error": res.get("error")})
+            results.append({"studentId": s.id, "name": s.name, "ok": True, "waUrl": wa_url, "error": res.get("error")})
 
     await log_audit(db, current_user, "SEND_ALL_NOTIFICATIONS", "notification", today, f"Dispatched alerts for {len(results)} absent student(s)")
     await db.commit()
@@ -211,19 +204,15 @@ async def notify_send_all(
 async def notify_status():
     bridge = bridge_request("GET", "/status", timeout=3)
     bridge_connected = bool(bridge.get("reachable") and bridge.get("state") == "connected")
-    twilio_configured = bool(settings.TWILIO_ACCOUNT_SID and settings.TWILIO_AUTH_TOKEN)
-    email_configured = bool((settings.SMTP_USER and settings.SMTP_PASSWORD) or settings.SENDGRID_API_KEY)
     return {
-        "configured": bridge_connected or twilio_configured or email_configured,
+        "configured": bridge_connected,
         "bridgeReachable": bool(bridge.get("reachable")),
         "bridgeConnected": bridge_connected,
         "bridgeState": bridge.get("state", "offline"),
         "bridgePhone": bridge.get("phone"),
         "bridgeName": bridge.get("name"),
-        "twilioConfigured": twilio_configured,
-        "emailConfigured": email_configured,
-        "priorityOrder": ["whatsapp", "sms", "email"],
-        "mode": "bridge" if bridge_connected else ("sms" if twilio_configured else ("email" if email_configured else "manual")),
+        "channel": "whatsapp",
+        "mode": "bridge" if bridge_connected else "manual",
     }
 
 

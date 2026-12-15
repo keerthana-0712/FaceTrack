@@ -8,22 +8,19 @@ export const NotificationsPage: React.FC = () => {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const [bridge, setBridge] = useState<any>(null);
-  const [notifyStatus, setNotifyStatus] = useState<any>(null);
   const [autoCfg, setAutoCfg] = useState<any>({ enabled: true, cutoffTime: '17:00', requireSession: true });
   const [logs, setLogs] = useState<NotificationLogItem[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [msg, setMsg] = useState('');
 
   const load = async () => {
-    const [b, ns, ac, lg, stu] = await Promise.all([
+    const [b, ac, lg, stu] = await Promise.all([
       api.bridgeStatus(),
-      api.notifyStatus(),
       api.getAutoNotifyConfig(),
       api.notifyLog(),
       api.listStudents(),
     ]);
     setBridge(b);
-    setNotifyStatus(ns);
     setAutoCfg(ac);
     setLogs(lg);
     setStudents(stu);
@@ -73,9 +70,7 @@ export const NotificationsPage: React.FC = () => {
             Automated <span className="text-emerald-400">Parent Notifications</span>
           </h1>
           <p className="text-xs text-slate-400">
-            Fallback priority chain: <span className="text-emerald-300 font-mono">1. WhatsApp Bridge</span> →{' '}
-            <span className="text-sky-300 font-mono">2. SMS (Twilio)</span> →{' '}
-            <span className="text-purple-300 font-mono">3. Email (SMTP/SendGrid)</span>
+            Automated WhatsApp delivery via <span className="text-emerald-300 font-mono">Self-Hosted WhatsApp Bridge (Baileys)</span>
           </p>
         </div>
         <button
@@ -96,7 +91,7 @@ export const NotificationsPage: React.FC = () => {
         {/* WhatsApp Bridge Card */}
         <div className="card-glass p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-sm text-white">Channel 1: Self-Hosted WhatsApp Bridge</h2>
+            <h2 className="font-semibold text-sm text-white">Self-Hosted WhatsApp Bridge</h2>
             <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono ${bridge?.state === 'connected' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>
               {bridge?.reachable ? bridge.state : 'offline'}
             </span>
@@ -113,14 +108,9 @@ export const NotificationsPage: React.FC = () => {
             </div>
           ) : (
             <div className="text-xs text-slate-400">
-              Bridge offline. Start <code className="text-emerald-300">node whatsapp-bridge/bridge.js</code> or rely on SMS / Email fallbacks.
+              Bridge offline. Start <code className="text-emerald-300">node whatsapp-bridge/bridge.js</code> and scan the QR code to enable automatic WhatsApp alerts.
             </div>
           )}
-
-          <div className="text-[11px] font-mono text-slate-400 pt-2 border-t border-white/10">
-            Fallback Channels — Twilio SMS: {notifyStatus?.twilioConfigured ? 'Ready' : 'Not configured'} | Email SMTP/SendGrid:{' '}
-            {notifyStatus?.emailConfigured ? 'Ready' : 'Not configured'}
-          </div>
 
           {isAdmin && (
             <div className="flex gap-2">
@@ -191,7 +181,7 @@ export const NotificationsPage: React.FC = () => {
               <div key={s.id} className="px-4 py-2.5 flex items-center justify-between text-xs">
                 <div>
                   <div className="font-medium text-white">{s.name} ({s.id})</div>
-                  <div className="font-mono text-slate-400">{s.parentPhone || s.parentEmail || 'No contact'}</div>
+                  <div className="font-mono text-slate-400">{s.parentPhone || s.phone || 'No WhatsApp number'}</div>
                 </div>
                 <button onClick={() => sendOne(s.id)} className="btn-outline py-1 px-2.5 text-xs">Send Alert</button>
               </div>

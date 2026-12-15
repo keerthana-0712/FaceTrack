@@ -1045,7 +1045,7 @@
       </div>
     </div>
     <div class="panel-body">
-      <p style="font-size:12px;color:var(--text2);margin-bottom:14px">This name appears in all parent messages, SMS alerts and WhatsApp notifications.</p>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:14px">This name appears in all parent WhatsApp notifications.</p>
       <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
         <div class="form-group" style="margin:0;flex:1;min-width:220px">
           <label class="form-label">Institution Name</label>
@@ -1289,17 +1289,9 @@
         <option value="teacher">Teacher View</option>
         <option value="parent">Parent View</option>
       </select>
-      <button class="btn btn-outline" onclick="openSmsConfig()" title="Configure Twilio SMS">
-        <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent3)" stroke-width="2" style="width:15px;height:15px"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.1 1.18 2 2 0 012.08 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-        SMS Config
-      </button>
       <button class="btn btn-primary" onclick="runAIAnalysis()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
         AI Analysis
-      </button>
-      <button class="btn btn-outline" onclick="sendAllAlerts()" style="border-color:rgba(255,107,53,0.4);color:var(--accent3)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.1 1.18 2 2 0 012.08 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-        Send All Alerts
       </button>
       <button class="btn btn-outline" onclick="sendAllWhatsApp()" style="border-color:rgba(37,211,102,0.4);color:#25d366">
         <svg viewBox="0 0 24 24" fill="currentColor" style="width:15px;height:15px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
@@ -1331,8 +1323,8 @@
         <div class="stat-label">Alerts Sent</div>
         <div class="stat-value" style="color:var(--accent2)" id="nt-alerts-sent">0</div>
         <div class="stat-sub">
-          <span id="sms-mode-label" style="font-size:10px"></span>
-          <button onclick="showSmsLog()" style="background:none;border:none;cursor:pointer;color:var(--accent2);font-size:11px;font-family:var(--font-body);padding:0;text-decoration:underline">View Log</button>
+          <span id="wa-mode-label" style="font-size:10px"></span>
+          <button onclick="showNotifyLog()" style="background:none;border:none;cursor:pointer;color:var(--accent2);font-size:11px;font-family:var(--font-body);padding:0;text-decoration:underline">View Log</button>
         </div>
       </div>
     </div>
@@ -1565,52 +1557,12 @@
   </div>
 </div>
 
-<!-- SMS CONFIG MODAL -->
-<div class="modal-bg" id="sms-config-modal">
-  <div class="modal" style="width:520px">
-    <div class="modal-title" style="display:flex;align-items:center;gap:10px">
-      <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent3)" stroke-width="2" style="width:20px;height:20px"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.1 1.18 2 2 0 012.08 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-      SMS / Twilio Configuration
-    </div>
-    <div class="notif notif-info" style="margin-bottom:16px;font-size:12px">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      Enter your Twilio credentials to send real SMS alerts to parents. Without these, the system uses <strong>Demo Mode</strong> (simulated notifications shown on screen). Credentials are stored in your browser only.
-    </div>
-    <div class="form-group">
-      <label class="form-label">Twilio Account SID</label>
-      <input class="form-input" type="text" id="twilio-sid" placeholder="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Twilio Auth Token</label>
-      <input class="form-input" type="password" id="twilio-token" placeholder="Your auth token">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Twilio Phone Number (From)</label>
-      <input class="form-input" type="tel" id="twilio-from" placeholder="+1XXXXXXXXXX">
-    </div>
-    <div class="form-group">
-      <label class="form-label">College / Institution Name</label>
-      <input class="form-input" type="text" id="twilio-school" placeholder="e.g. JNTU, NIT Warangal, BITS Pilani">
-    </div>
-    <div id="sms-config-notif" style="margin-bottom:12px"></div>
-    <div style="display:flex;gap:10px">
-      <button class="btn btn-primary" style="flex:1" onclick="saveSmsConfig()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v14a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        Save Config
-      </button>
-      <button class="btn btn-outline" onclick="testSmsConfig()">Test SMS</button>
-      <button class="btn btn-danger" onclick="clearSmsConfig()">Clear</button>
-      <button class="btn btn-outline" onclick="document.getElementById('sms-config-modal').classList.remove('open')">Cancel</button>
-    </div>
-  </div>
-</div>
-
-<!-- SMS LOG MODAL -->
-<div class="modal-bg" id="sms-log-modal">
+<!-- WHATSAPP NOTIFICATION LOG MODAL -->
+<div class="modal-bg" id="notify-log-modal">
   <div class="modal" style="width:600px;max-height:80vh;overflow-y:auto">
-    <div class="modal-title">📱 SMS Notification Log</div>
-    <div id="sms-log-list" style="display:flex;flex-direction:column;gap:10px;max-height:400px;overflow-y:auto;margin-bottom:16px"></div>
-    <button class="btn btn-outline" style="width:100%" onclick="document.getElementById('sms-log-modal').classList.remove('open')">Close</button>
+    <div class="modal-title">💬 WhatsApp Notification Log</div>
+    <div id="notify-log-list" style="display:flex;flex-direction:column;gap:10px;max-height:400px;overflow-y:auto;margin-bottom:16px"></div>
+    <button class="btn btn-outline" style="width:100%" onclick="document.getElementById('notify-log-modal').classList.remove('open')">Close</button>
   </div>
 </div>
 
@@ -1902,12 +1854,10 @@ async function pullBackendData() {
     populateClassSelects();
     renderAll();
     buildFaceMatcher();
-    const notifyStatus = await API.getTwilioStatus();
+    const notifyStatus = await API.getNotifyStatus();
     _waBridgeConnected = Boolean(notifyStatus.bridgeConnected);
     if (notifyStatus.bridgeConnected) {
       showToast('✅ Backend connected — WhatsApp Bridge active (free auto-send enabled)', 'success');
-    } else if (notifyStatus.twilioConfigured) {
-      showToast('✅ Backend connected — Twilio WhatsApp API active (auto-send enabled)', 'success');
     } else if (notifyStatus.bridgeReachable) {
       showToast('📱 Backend connected — Open Notify tab to scan WhatsApp QR code for free auto-send', 'info');
     } else {
@@ -2163,7 +2113,7 @@ const API = {
     }
   },
 
-  // Send WhatsApp via backend (Twilio API or manual fallback)
+  // Send WhatsApp via backend Bridge (or manual fallback)
   async sendWhatsApp(studentId, customMessage) {
     try {
       const result = await apiFetch('/notify/send', {
@@ -2200,11 +2150,11 @@ const API = {
     }
   },
 
-  // Check WhatsApp Bridge / Twilio status
-  async getTwilioStatus() {
+  // Check WhatsApp Bridge notification status
+  async getNotifyStatus() {
     try {
       return await apiFetch('/notify/status');
-    } catch { return { bridgeConnected: false, twilioConfigured: false, mode: 'manual' }; }
+    } catch { return { bridgeConnected: false, mode: 'manual' }; }
   },
 
   async getBridgeStatus() {
@@ -2571,7 +2521,7 @@ function loadCollegeName() {
 }
 
 function getCollegeName() {
-  return localStorage.getItem('facetrack_college_name') || getSmsConfig().school || 'FaceTrack College';
+  return localStorage.getItem('facetrack_college_name') || 'ACE Engineering College';
 }
 
 function showBranchNotif(type, msg) {
@@ -4156,12 +4106,12 @@ function startNotifyTick() {
   }, 5000);
 }
 
-async function showSmsLog() {
+async function showNotifyLog() {
   if (BACKEND_AVAILABLE) {
     try {
       const rows = await API.getNotifyLog();
       if (Array.isArray(rows) && rows.length > 0) {
-        smsLog = rows.map(r => ({
+        notifyLog = rows.map(r => ({
           studentId: r.student_id,
           name: r.student_name || r.student_id || 'Student',
           phone: r.phone || '',
@@ -4174,8 +4124,8 @@ async function showSmsLog() {
       }
     } catch (e) { console.warn('Failed to fetch notify log:', e.message); }
   }
-  renderSmsLog();
-  document.getElementById('sms-log-modal').classList.add('open');
+  renderNotifyLog();
+  document.getElementById('notify-log-modal').classList.add('open');
 }
 
 function renderTeacherStats() {
@@ -4195,7 +4145,7 @@ function renderTeacherStats() {
   el('nt-present-pct', pct + '% attendance rate');
 
   // Mode label
-  const modeEl = document.getElementById('sms-mode-label');
+  const modeEl = document.getElementById('wa-mode-label');
   if (modeEl) {
     modeEl.textContent = _waBridgeConnected ? '✓ Auto-WA Bridge · ' : 'wa.me Manual · ';
     modeEl.style.color = _waBridgeConnected ? 'var(--accent)' : 'var(--warn)';
@@ -4321,88 +4271,10 @@ function renderAlertTable() {
   }).join('');
 }
 
-// ── SMS / Twilio Config ──────────────────────────────────────
-const SMS_CONFIG_KEY = 'facetrack_sms_config';
-let smsLog = []; // [{studentId,name,phone,message,status,ts,mode}]
-
-function getSmsConfig() {
-  try { return JSON.parse(localStorage.getItem(SMS_CONFIG_KEY)) || {}; } catch(e) { return {}; }
-}
-
-function openSmsConfig() {
-  const cfg = getSmsConfig();
-  document.getElementById('twilio-sid').value    = cfg.sid   || '';
-  document.getElementById('twilio-token').value  = cfg.token || '';
-  document.getElementById('twilio-from').value   = cfg.from  || '';
-  document.getElementById('twilio-school').value = cfg.school|| 'FaceTrack College';
-  document.getElementById('sms-config-notif').innerHTML = '';
-  document.getElementById('sms-config-modal').classList.add('open');
-}
-
-function saveSmsConfig() {
-  const cfg = {
-    sid:    document.getElementById('twilio-sid').value.trim(),
-    token:  document.getElementById('twilio-token').value.trim(),
-    from:   document.getElementById('twilio-from').value.trim(),
-    school: document.getElementById('twilio-school').value.trim() || 'FaceTrack College'
-  };
-  localStorage.setItem(SMS_CONFIG_KEY, JSON.stringify(cfg));
-  const notif = document.getElementById('sms-config-notif');
-  if (cfg.sid && cfg.token && cfg.from) {
-    notif.innerHTML = `<div class="notif notif-success" style="margin:0">✓ Twilio config saved! Real SMS will be sent.</div>`;
-  } else {
-    notif.innerHTML = `<div class="notif notif-warn" style="margin:0">⚠ Partial config saved — missing fields will use Demo Mode.</div>`;
-  }
-  setTimeout(() => document.getElementById('sms-config-modal').classList.remove('open'), 1500);
-}
-
-function clearSmsConfig() {
-  localStorage.removeItem(SMS_CONFIG_KEY);
-  ['twilio-sid','twilio-token','twilio-from'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('sms-config-notif').innerHTML = `<div class="notif notif-info" style="margin:0">SMS config cleared — Demo Mode active.</div>`;
-}
-
-async function testSmsConfig() {
-  const cfg = getSmsConfig();
-  if (!cfg.sid || !cfg.token || !cfg.from) {
-    document.getElementById('sms-config-notif').innerHTML = `<div class="notif notif-warn" style="margin:0">Fill in all Twilio fields to test.</div>`;
-    return;
-  }
-  const testPhone = prompt('Enter a test phone number (e.g. +919999999999):');
-  if (!testPhone) return;
-  document.getElementById('sms-config-notif').innerHTML = `<div class="notif notif-info" style="margin:0">Sending test SMS…</div>`;
-  const result = await sendSmsViaTwilio(testPhone, `[${getCollegeName() || 'FaceTrack'}] Test SMS from FaceTrack Attendance System. Configuration successful! ✓`);
-  document.getElementById('sms-config-notif').innerHTML = result.ok
-    ? `<div class="notif notif-success" style="margin:0">✓ Test SMS sent to ${testPhone}!</div>`
-    : `<div class="notif notif-error" style="margin:0">✗ ${result.error}</div>`;
-}
-
-async function sendSmsViaTwilio(toPhone, message) {
-  const cfg = getSmsConfig();
-  if (!cfg.sid || !cfg.token || !cfg.from) {
-    // Demo mode — simulate
-    return { ok: true, demo: true };
-  }
-  try {
-    const body = new URLSearchParams({ To: toPhone, From: cfg.from, Body: message });
-    const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${cfg.sid}/Messages.json`, {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa(`${cfg.sid}:${cfg.token}`),
-        'Content-Type': 'application/x-www-form-urlencoded'
-      },
-      body: body.toString()
-    });
-    if (res.ok) return { ok: true, demo: false };
-    const err = await res.json().catch(() => ({}));
-    return { ok: false, error: err.message || `HTTP ${res.status}` };
-  } catch(e) {
-    return { ok: false, error: e.message };
-  }
-}
+// ── WhatsApp Notification Log & Message Builder ───────────────────
+let notifyLog = []; // [{studentId,name,phone,message,status,ts,mode}]
 
 function buildAbsenceMessage(student, pct, streak) {
-  const cfg = getSmsConfig();
   const school = getCollegeName();
   const date = new Date().toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'});
   const extra = [student.branch, student.year].filter(Boolean).join(', ');
@@ -4416,24 +4288,22 @@ function buildAbsenceMessage(student, pct, streak) {
   }
 }
 
-function logSmsEntry(student, message, status, mode, phone) {
-  smsLog.unshift({ studentId: student.id, name: student.name, phone, message, status, mode, ts: Date.now() });
-  if (smsLog.length > 100) smsLog.pop();
+function logNotifyEntry(student, message, status, mode, phone) {
+  notifyLog.unshift({ studentId: student.id, name: student.name, phone, message, status, mode, ts: Date.now() });
+  if (notifyLog.length > 100) notifyLog.pop();
 }
 
-function renderSmsLog() {
-  const list = document.getElementById('sms-log-list');
+function renderNotifyLog() {
+  const list = document.getElementById('notify-log-list');
   if (!list) return;
-  if (smsLog.length === 0) {
-    list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text3)">No SMS sent yet this session</div>';
+  if (notifyLog.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text3)">No WhatsApp notifications sent yet this session</div>';
     return;
   }
-  list.innerHTML = smsLog.map(entry => {
+  list.innerHTML = notifyLog.map(entry => {
     const ago = Math.round((Date.now()-entry.ts)/1000);
     const agoStr = ago < 60 ? ago+'s ago' : ago < 3600 ? Math.round(ago/60)+'m ago' : Math.round(ago/3600)+'h ago';
-    const modeTag = entry.mode === 'demo'
-      ? `<span style="font-size:10px;padding:2px 6px;background:rgba(255,193,7,0.15);border:1px solid rgba(255,193,7,0.3);border-radius:10px;color:var(--warn)">DEMO</span>`
-      : entry.mode === 'auto-bridge'
+    const modeTag = entry.mode === 'auto-bridge'
       ? `<span style="font-size:10px;padding:2px 6px;background:rgba(37,211,102,0.18);border:1px solid rgba(37,211,102,0.45);border-radius:10px;color:#25d366">AUTO-WA</span>`
       : (entry.mode === 'bridge' || entry.mode === 'whatsapp')
       ? `<span style="font-size:10px;padding:2px 6px;background:rgba(37,211,102,0.15);border:1px solid rgba(37,211,102,0.4);border-radius:10px;color:#25d366">WhatsApp</span>`
@@ -4450,79 +4320,6 @@ function renderSmsLog() {
       ${entry.error ? `<div style="font-size:11px;color:var(--danger);margin-top:4px">Error: ${entry.error}</div>` : ''}
     </div>`;
   }).join('');
-}
-
-async function sendSingleAlert(studentId) {
-  const s = DB.students.find(x=>x.id===studentId);
-  if(!s) return;
-  const pct = getStudentPct(s.id);
-  const streak = getAbsenceStreak(s.id);
-  const message = buildAbsenceMessage(s, pct, streak);
-  const phone = s.parentPhone || s.phone || '';
-  const cfg = getSmsConfig();
-  const isDemo = !cfg.sid || !cfg.token || !cfg.from;
-
-  if (!phone) {
-    showToast(`No parent mobile for ${s.name} — edit student to add one`, 'warn');
-    return;
-  }
-
-  showToast(`Sending alert to ${s.parentName || 'parent'} (${phone})…`, 'info');
-  const result = await sendSmsViaTwilio(phone, message);
-  alertsSentCount++;
-  renderTeacherStats();
-  logSmsEntry(s, message, result.ok ? 'ok' : 'fail', isDemo ? 'demo' : 'real', phone);
-
-  if (result.ok) {
-    showToast(`📱 ${isDemo ? '[Demo] ' : ''}SMS sent to ${s.parentName || 'parent'} of ${s.name}`, 'success');
-  } else {
-    showToast(`✗ SMS failed for ${s.name}: ${result.error}`, 'error');
-  }
-}
-
-async function sendAllAlerts() {
-  const today = new Date().toISOString().split('T')[0];
-  const presentIds = new Set(DB.attendance.filter(a=>a.date===today).map(a=>a.studentId));
-  const toAlert = DB.students.filter(s => !presentIds.has(s.id) || getStudentPct(s.id) < ATT_THRESHOLD);
-
-  if (toAlert.length === 0) { showToast('No students need alerts right now', 'info'); return; }
-
-  const cfg = getSmsConfig();
-  const isDemo = !cfg.sid || !cfg.token || !cfg.from;
-  const noPhone = toAlert.filter(s => !(s.parentPhone || s.phone));
-
-  if (noPhone.length > 0 && toAlert.length === noPhone.length) {
-    showToast(`No parent mobiles found. Edit students to add parent numbers.`, 'warn');
-    return;
-  }
-
-  showToast(`Sending ${toAlert.length} alert(s)${isDemo ? ' (Demo Mode)' : ''}…`, 'info');
-
-  let sent = 0, failed = 0, skipped = 0;
-  for (const s of toAlert) {
-    const phone = s.parentPhone || s.phone || '';
-    if (!phone) { skipped++; continue; }
-    const pct = getStudentPct(s.id);
-    const streak = getAbsenceStreak(s.id);
-    const message = buildAbsenceMessage(s, pct, streak);
-    const result = await sendSmsViaTwilio(phone, message);
-    logSmsEntry(s, message, result.ok ? 'ok' : 'fail', isDemo ? 'demo' : 'real', phone);
-    if (result.ok) sent++;
-    else { failed++; }
-    await new Promise(r => setTimeout(r, 200)); // small delay between sends
-  }
-
-  alertsSentCount += sent;
-  renderTeacherStats();
-
-  const summary = `${isDemo ? '📱 [Demo] ' : '📱 '}${sent} SMS sent${failed > 0 ? `, ${failed} failed` : ''}${skipped > 0 ? `, ${skipped} skipped (no phone)` : ''}`;
-  showToast(summary, sent > 0 ? 'success' : 'warn');
-
-  // Show SMS log
-  setTimeout(() => {
-    renderSmsLog();
-    document.getElementById('sms-log-modal').classList.add('open');
-  }, 500);
 }
 
 function showToast(msg, type='info') {
@@ -4663,7 +4460,6 @@ function generateParentReport() {
   const absentDays  = totalDays - presentDays;
   const streak      = getAbsenceStreak(s.id);
   const todayPresent = DB.attendance.some(a=>a.studentId===s.id && a.date===today);
-  const cfg         = getSmsConfig();
   const institution = getCollegeName();
   const branchLine  = s.branch  ? `Branch: ${s.branch}` : '';
   const yearLine    = s.year    ? `Year: ${s.year}` : '';
@@ -4834,7 +4630,6 @@ function formatPhoneForWhatsApp(phone) {
 }
 
 function buildWhatsAppMessage(student, pct, streak) {
-  const cfg = getSmsConfig();
   const school = getCollegeName();
   const date = new Date().toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
   const branchInfo  = student.branch  ? `\n🏫 Branch: ${student.branch}` : '';
@@ -4903,7 +4698,7 @@ function sendWhatsAppAlert(studentId) {
   const streak = getAbsenceStreak(s.id);
   const msg    = buildWhatsAppMessage(s, pct, streak);
   window.open(buildWaUrl(phone, msg), '_blank');
-  logSmsEntry(s, msg, 'ok', 'whatsapp', phone);
+  logNotifyEntry(s, msg, 'ok', 'whatsapp', phone);
   alertsSentCount++;
   renderTeacherStats();
   showToast(`💬 WhatsApp opened for ${s.parentName || 'parent'} of ${s.name}`, 'success');
@@ -5275,7 +5070,7 @@ async function dispatchWhatsAppMessage(studentId, fallbackPhone = '', customMsg 
       });
       if (res && res.mode === 'bridge') {
         alertsSentCount++;
-        logSmsEntry(stuObj, msg, 'ok', 'bridge', phone);
+        logNotifyEntry(stuObj, msg, 'ok', 'bridge', phone);
         renderTeacherStats();
         showToast('💬 WhatsApp auto-sent to ' + (stuObj.parentName || stuObj.name), 'success');
         return;
@@ -5287,7 +5082,7 @@ async function dispatchWhatsAppMessage(studentId, fallbackPhone = '', customMsg 
 
   window.open(buildWaUrl(phone, msg), '_blank');
   alertsSentCount++;
-  logSmsEntry(stuObj, msg, 'ok', 'whatsapp', phone);
+  logNotifyEntry(stuObj, msg, 'ok', 'whatsapp', phone);
   renderTeacherStats();
   showToast('💬 WhatsApp opened for ' + (stuObj.parentName || 'parent of ' + stuObj.name), 'success');
 }
@@ -5448,7 +5243,7 @@ async function refreshBridgeStatus() {
     if (qrWrap) qrWrap.style.display = 'none';
   }
 
-  const modeEl = document.getElementById('sms-mode-label');
+  const modeEl = document.getElementById('wa-mode-label');
   if (modeEl) {
     modeEl.textContent = _waBridgeConnected ? '✓ Auto-WA Bridge · ' : 'wa.me Manual · ';
     modeEl.style.color = _waBridgeConnected ? 'var(--accent)' : 'var(--warn)';

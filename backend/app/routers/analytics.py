@@ -197,9 +197,9 @@ async def export_students_csv(db: AsyncSession = Depends(get_db)):
     students = (await db.execute(select(Student).order_by(Student.name))).scalars().all()
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["ID", "Name", "Class", "Section", "Roll", "Branch", "Year", "Email", "Phone", "Parent Phone", "Parent Name", "Parent Email", "Enrolled"])
+    writer.writerow(["ID", "Name", "Class", "Section", "Roll", "Branch", "Year", "Email", "Phone", "Parent Phone", "Parent Name", "Enrolled"])
     for s in students:
-        writer.writerow([s.id, s.name, s.cls, s.section, s.roll, s.branch, s.year, s.email, s.phone, s.parentPhone, s.parentName, s.parentEmail, s.enrolled])
+        writer.writerow([s.id, s.name, s.cls, s.section, s.roll, s.branch, s.year, s.email, s.phone, s.parentPhone, s.parentName, s.enrolled])
     output.seek(0)
     return StreamingResponse(
         iter([output.getvalue()]),

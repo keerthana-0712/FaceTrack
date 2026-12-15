@@ -27,7 +27,7 @@ A production-grade facial recognition attendance, timetable & late-arrival track
 
 4. **Notifications, Analytics & Reports**
    - **APScheduler automation:** Daily end-of-day absent alerts, weekly/monthly PDF summaries, and daily DB backups.
-   - **Notification priority chain:** `1. Self-Hosted WhatsApp Bridge (Baileys)` → `2. SMS (Twilio)` → `3. Email (SMTP / SendGrid)`.
+   - **Automated WhatsApp notifications:** Self-Hosted WhatsApp Bridge (Node.js + Baileys) sends daily end-of-day absence alerts directly to parents with zero clicks.
    - **Analytics & Exports:** `<75%` Defaulter list, Class × Date Heatmap dashboard, formatted `.xlsx` (color-coded defaulters + summary sheet), and ReportLab PDF traditional college attendance register.
 
 ---
@@ -53,7 +53,7 @@ A production-grade facial recognition attendance, timetable & late-arrival track
    npm run dev
    ```
    Open `http://localhost:5173` (production build `npm run build` is served directly by FastAPI/Nginx on port `8000` / `80`).
-4. **WhatsApp Bridge (Optional, free automated WhatsApp):**
+4. **WhatsApp Bridge (Free automated WhatsApp alerts):**
    ```powershell
    cd whatsapp-bridge
    npm install
@@ -90,7 +90,7 @@ docker compose up --build -d
 - **Computer Vision & AI:** `@vladmandic/face-api` (128-D multi-angle descriptors + landmark liveness anti-spoofing), OpenCV (RTSP/IP camera streams)
 - **Data & Reporting:** NumPy, Pandas, OpenPyXL (`.xlsx`), ReportLab (PDF Registers & Weekly/Monthly Reports)
 - **Database & Migrations:** PostgreSQL 16 (`asyncpg`) + SQLAlchemy 2.0 + Alembic *(SQLite local fallback)*
-- **Notifications:** Node.js + Baileys WhatsApp Bridge, Twilio SMS API, SMTP / SendGrid Email
+- **Notifications:** Node.js + Baileys Self-Hosted WhatsApp Bridge (automated daily alerts)
 - **Hosting & DevOps:** Docker, Docker Compose, Nginx Reverse Proxy, Git & GitHub
 
 ### Hardware Requirements

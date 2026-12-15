@@ -2,10 +2,7 @@ import asyncio
 import datetime
 import json
 import re
-import smtplib
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
-from typing import Dict, Optional
+from typing import Optional
 from urllib.parse import quote
 
 import requests
@@ -53,105 +50,34 @@ def bridge_request(method: str, path: str, payload: Optional[dict] = None, timeo
         return {"ok": False, "reachable": False, "state": "offline", "error": str(e)}
 
 
-def _send_twilio_sms(phone: str, message: str) -> dict:
-    if not (settings.TWILIO_ACCOUNT_SID and settings.TWILIO_AUTH_TOKEN):
-        return {"ok": False, "error": "Twilio credentials not configured"}
-    try:
-        from twilio.rest import Client
+async def send_whatsapp_via_bridge(phone: str, message: str) -> dict:
+    """Send notification exclusively via the self-hosted WhatsApp Bridge."""
+    if not phone:
+        return {
+            "ok": False,
+            "channel": "whatsapp",
+            "mode": "failed",
+            "error": "No parent phone number",
+            "recipient": "",
+        }
 
-        client = Client(settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN)
-        to_num = phone if str(phone).startswith("+") else f"+{format_phone(phone)}"
-        if settings.TWILIO_SMS_FROM:
-            msg = client.messages.create(body=message, from_=settings.TWILIO_SMS_FROM, to=to_num)
-        else:
-            msg = client.messages.create(body=message, from_=settings.TWILIO_WHATSAPP_FROM, to=f"whatsapp:{to_num}")
-        return {"ok": True, "sid": msg.sid}
-    except Exception as e:
-        return {"ok": False, "error": str(e)}
+    wa_res = await asyncio.to_thread(bridge_request, "POST", "/send", {"phone": phone, "message": message}, 15)
+    if wa_res.get("ok"):
+        return {
+            "ok": True,
+            "channel": "whatsapp",
+            "mode": "bridge",
+            "sid": wa_res.get("id"),
+            "recipient": phone,
+        }
 
-
-def _send_email(to_email: str, subject: str, message: str) -> dict:
-    if not to_email:
-        return {"ok": False, "error": "No parent/student email address"}
-
-    # Try SendGrid first if configured
-    if settings.SENDGRID_API_KEY:
-        try:
-            resp = requests.post(
-                "https://api.sendgrid.com/v3/mail/send",
-                headers={
-                    "Authorization": f"Bearer {settings.SENDGRID_API_KEY}",
-                    "Content-Type": "application/json",
-                },
-                json={
-                    "personalizations": [{"to": [{"email": to_email}]}],
-                    "from": {"email": settings.SMTP_FROM_EMAIL or settings.SMTP_USER or "noreply@aceec.ac.in"},
-                    "subject": subject,
-                    "content": [{"type": "text/plain", "value": message}],
-                },
-                timeout=10,
-            )
-            if resp.status_code in (200, 202):
-                return {"ok": True, "sid": f"sendgrid-{resp.status_code}"}
-            return {"ok": False, "error": f"SendGrid HTTP {resp.status_code}: {resp.text}"}
-        except Exception as e:
-            return {"ok": False, "error": str(e)}
-
-    # Fallback to SMTP
-    if not (settings.SMTP_USER and settings.SMTP_PASSWORD):
-        return {"ok": False, "error": "SMTP/SendGrid credentials not configured"}
-    try:
-        msg = MIMEMultipart()
-        msg["From"] = settings.SMTP_FROM_EMAIL or settings.SMTP_USER
-        msg["To"] = to_email
-        msg["Subject"] = subject
-        msg.attach(MIMEText(message, "plain", "utf-8"))
-
-        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=12) as server:
-            server.starttls()
-            server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
-            server.send_message(msg)
-        return {"ok": True, "sid": "smtp-sent"}
-    except Exception as e:
-        return {"ok": False, "error": str(e)}
-
-
-async def dispatch_with_fallback(
-    phone: str,
-    email: str,
-    subject: str,
-    message: str,
-) -> dict:
-    """
-    Priority order:
-      1. WhatsApp (Self-Hosted Bridge)
-      2. SMS (Twilio)
-      3. Email (SMTP / SendGrid)
-    """
-    errors = []
-
-    if phone:
-        wa_res = await asyncio.to_thread(bridge_request, "POST", "/send", {"phone": phone, "message": message}, 15)
-        if wa_res.get("ok"):
-            return {"ok": True, "channel": "whatsapp", "mode": "bridge", "sid": wa_res.get("id"), "recipient": phone}
-        errors.append(f"WhatsApp: {wa_res.get('error', 'offline')}")
-
-        sms_res = await asyncio.to_thread(_send_twilio_sms, phone, message)
-        if sms_res.get("ok"):
-            return {"ok": True, "channel": "sms", "mode": "twilio-sms", "sid": sms_res.get("sid"), "recipient": phone}
-        errors.append(f"SMS: {sms_res.get('error', 'unconfigured')}")
-    else:
-        errors.append("No phone number")
-
-    if email:
-        mail_res = await asyncio.to_thread(_send_email, email, subject, message)
-        if mail_res.get("ok"):
-            return {"ok": True, "channel": "email", "mode": "email", "sid": mail_res.get("sid"), "recipient": email}
-        errors.append(f"Email: {mail_res.get('error', 'unconfigured')}")
-    else:
-        errors.append("No email address")
-
-    return {"ok": False, "channel": "none", "mode": "failed", "error": " | ".join(errors), "recipient": phone or email}
+    return {
+        "ok": False,
+        "channel": "whatsapp",
+        "mode": "failed",
+        "error": wa_res.get("error", "WhatsApp bridge offline"),
+        "recipient": phone,
+    }
 
 
 async def get_auto_notify_config(db: AsyncSession) -> dict:
@@ -273,14 +199,12 @@ async def run_auto_absence_notifications(manual_trigger: bool = False) -> dict:
                     continue
 
                 phone = (s.parentPhone or s.phone or "").strip()
-                email = (s.parentEmail or s.email or "").strip()
-                if not phone and not email:
+                if not phone:
                     skipped_count += 1
                     continue
 
                 message = await build_absence_message(db, s, today, cfg["collegeName"])
-                subject = f"[{cfg['collegeName']}] Absence Alert — {s.name} ({today})"
-                res = await dispatch_with_fallback(phone, email, subject, message)
+                res = await send_whatsapp_via_bridge(phone, message)
 
                 ok = bool(res.get("ok"))
                 status_val = "sent" if ok else "failed"
@@ -290,7 +214,7 @@ async def run_auto_absence_notifications(manual_trigger: bool = False) -> dict:
                 db.add(WhatsAppLog(
                     student_id=s.id,
                     student_name=s.name,
-                    phone=res.get("recipient") or phone or email,
+                    phone=res.get("recipient") or phone,
                     message=message,
                     status=status_val,
                     sid=res.get("sid"),

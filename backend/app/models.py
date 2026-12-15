@@ -38,7 +38,6 @@ class Student(Base):
     phone = Column(String(40), default="")
     parentPhone = Column(String(40), default="")
     parentName = Column(String(160), default="")
-    parentEmail = Column(String(160), default="")
     # JSON string storing { descriptor: [...], descriptors: [[...], ...], photo: "data:...", photos: [...] }
     face = Column(Text, nullable=True)
     enrolled = Column(String(40), default=lambda: utc_now().isoformat())
@@ -172,5 +171,5 @@ class WhatsAppLog(Base):
     sid = Column(String(120), nullable=True)
     sent_at = Column(String(40), default=lambda: utc_now().isoformat())
     sent_date = Column(String(20), nullable=True, index=True)
-    mode = Column(String(32), default="bridge")  # bridge | twilio-sms | email | auto-bridge | manual
+    mode = Column(String(32), default="bridge")  # bridge | auto-bridge | manual | failed
     error = Column(Text, nullable=True)

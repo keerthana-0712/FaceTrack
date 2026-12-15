@@ -24,7 +24,6 @@ export const StudentsPage: React.FC = () => {
     phone: '',
     parentPhone: '',
     parentName: '',
-    parentEmail: '',
   });
   // Multi-angle enrollment: up to 3 angles (Front, Slight Left, Slight Right)
   const [capturedAngles, setCapturedAngles] = useState<{ label: string; photo: string; descriptor: number[] }[]>([]);
@@ -125,7 +124,7 @@ export const StudentsPage: React.FC = () => {
     try {
       await api.createStudent({ ...form, face });
       setStatusMsg(`Registered ${form.name} with ${capturedAngles.length} face angle(s).`);
-      setForm({ id: '', name: '', cls: '', section: '', roll: '', branch: '', year: '', email: '', phone: '', parentPhone: '', parentName: '', parentEmail: '' });
+      setForm({ id: '', name: '', cls: '', section: '', roll: '', branch: '', year: '', email: '', phone: '', parentPhone: '', parentName: '' });
       setCapturedAngles([]);
       load();
     } catch (err: any) {
@@ -180,7 +179,6 @@ export const StudentsPage: React.FC = () => {
             <input placeholder="Parent Name" value={form.parentName} onChange={(e) => setForm({ ...form, parentName: e.target.value })} className="input-dark" />
             <input placeholder="Parent Phone (+91...)" value={form.parentPhone} onChange={(e) => setForm({ ...form, parentPhone: e.target.value })} className="input-dark" />
           </div>
-          <input placeholder="Parent Email (for Email fallback alerts)" value={form.parentEmail} onChange={(e) => setForm({ ...form, parentEmail: e.target.value })} className="input-dark" />
 
           {/* Multi-Angle Preview */}
           <div className="p-3 rounded-lg bg-[#1c2333] border border-white/10 space-y-2.5">
@@ -246,7 +244,7 @@ export const StudentsPage: React.FC = () => {
                         <td className="px-3 py-2 font-medium text-white">{s.name}</td>
                         <td className="px-3 py-2">{s.cls || '—'}</td>
                         <td className="px-3 py-2 font-mono text-emerald-300">{angles > 0 ? `${angles} angle(s)` : 'None'}</td>
-                        <td className="px-3 py-2 font-mono text-slate-400">{s.parentPhone || s.parentEmail || '—'}</td>
+                        <td className="px-3 py-2 font-mono text-slate-400">{s.parentPhone || s.phone || '—'}</td>
                         {isAdmin && (
                           <td className="px-3 py-2">
                             <button

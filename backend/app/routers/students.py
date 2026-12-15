@@ -26,7 +26,6 @@ class StudentPayload(BaseModel):
     phone: Optional[str] = ""
     parentPhone: Optional[str] = ""
     parentName: Optional[str] = ""
-    parentEmail: Optional[str] = ""
     face: Optional[Any] = None
     enrolled: Optional[str] = None
 
@@ -58,7 +57,6 @@ def _serialize_student(s: Student) -> dict:
         "phone": s.phone or "",
         "parentPhone": s.parentPhone or "",
         "parentName": s.parentName or "",
-        "parentEmail": s.parentEmail or "",
         "face": face_obj,
         "enrolled": s.enrolled,
     }
@@ -101,7 +99,6 @@ async def create_student(
         phone=payload.phone or "",
         parentPhone=payload.parentPhone or "",
         parentName=payload.parentName or "",
-        parentEmail=payload.parentEmail or "",
         face=json.dumps(payload.face) if payload.face else None,
         enrolled=payload.enrolled or datetime.datetime.utcnow().isoformat(),
     )
@@ -132,7 +129,6 @@ async def bulk_import_students(
                 phone=item.phone or "",
                 parentPhone=item.parentPhone or "",
                 parentName=item.parentName or "",
-                parentEmail=item.parentEmail or "",
                 face=json.dumps(item.face) if item.face else None,
                 enrolled=item.enrolled or datetime.datetime.utcnow().isoformat(),
             ))
@@ -163,7 +159,6 @@ async def update_student(
     s.phone = payload.phone or ""
     s.parentPhone = payload.parentPhone or ""
     s.parentName = payload.parentName or ""
-    s.parentEmail = payload.parentEmail or ""
     if payload.face is not None:
         s.face = json.dumps(payload.face)
 
