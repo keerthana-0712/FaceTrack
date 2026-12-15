@@ -1,0 +1,30 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Databases & Backups
+*.db
+*.sqlite
+*.sqlite3
+backups/
+reports/
+
+# Node & Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+whatsapp-bridge/node_modules/
+whatsapp-bridge/auth_info/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

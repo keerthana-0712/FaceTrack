@@ -30,3 +30,10 @@ current - http://localhost:8080/
 - sql change cheyali (postgresql)
 - twilio activate cheyali
 - 
+
+to run the project
+cd "C:\Users\Keerthana\Downloads\Keerthana Salla\facetrack-python"
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m uvicorn server:app --reload --port 8000
