@@ -1,0 +1,14 @@
+{
+  "name": "facetrack-whatsapp-bridge",
+  "version": "1.0.0",
+  "description": "Self-hosted free WhatsApp Web bridge for FaceTrack automated parent notifications",
+  "main": "bridge.js",
+  "scripts": {
+    "start": "node bridge.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.2.2",
+    "qrcode": "^1.5.4",
+    "pino": "^9.6.0"
+  }
+}
