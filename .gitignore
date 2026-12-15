@@ -21,8 +21,12 @@ reports/
 node_modules/
 frontend/node_modules/
 frontend/dist/
+frontend/public/models/
 whatsapp-bridge/node_modules/
 whatsapp-bridge/auth_info/
+
+# Tests & Cache
+.pytest_cache/
 
 # Logs & OS
 *.log

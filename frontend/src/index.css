@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Outfit', system-ui, sans-serif;
+    background-color: #0a0c10;
+    color: #e8ecf4;
+  }
+}
+
+.card-glass {
+  @apply bg-[#161b26] border border-white/10 rounded-xl;
+}
+
+.input-dark {
+  @apply w-full px-3 py-2 rounded-lg bg-[#1c2333] border border-white/10 text-slate-100 text-sm focus:outline-none focus:border-emerald-400 transition;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-emerald-400 text-slate-950 font-semibold text-sm hover:bg-emerald-300 disabled:opacity-50 disabled:cursor-not-allowed transition;
+}
+
+.btn-outline {
+  @apply inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-white/15 bg-white/5 text-slate-200 text-sm hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition;
+}
+
+.btn-danger {
+  @apply inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 text-sm hover:bg-red-500/20 disabled:opacity-50 transition;
+}

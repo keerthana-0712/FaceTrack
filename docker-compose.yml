@@ -1,0 +1,60 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-facetrack}
+      POSTGRES_USER: ${POSTGRES_USER:-facetrack}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-facetrack_secret}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-facetrack} -d ${POSTGRES_DB:-facetrack}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  whatsapp-bridge:
+    build:
+      context: ./whatsapp-bridge
+    restart: unless-stopped
+    environment:
+      WA_BRIDGE_HOST: 0.0.0.0
+      WA_BRIDGE_PORT: 3001
+      WA_BRIDGE_SECRET: ${WA_BRIDGE_SECRET:-}
+    volumes:
+      - wa_auth:/app/auth_info
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-facetrack}:${POSTGRES_PASSWORD:-facetrack_secret}@postgres:5432/${POSTGRES_DB:-facetrack}
+      WA_BRIDGE_URL: http://whatsapp-bridge:3001
+      COLLEGE_NAME: "ACE Engineering College"
+      ALLOWED_ORIGINS: "http://localhost,http://localhost:80,http://localhost:5173"
+    volumes:
+      - ./backups:/app/backups
+      - ./reports:/app/reports
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  pg_data:
+  wa_auth:
